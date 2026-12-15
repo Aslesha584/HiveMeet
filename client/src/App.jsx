@@ -1,3 +1,4 @@
+import { localRelay } from "./relay";
 import "@fontsource/noto-sans-tamil/400.css";
 import { useState, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
@@ -106,7 +107,7 @@ function ArchivePage({ share }) {
                 <pre>{data.interview}</pre>
               </details>
             )}
-            <h3>Hexy · Find evidence</h3>
+            <h3>Nectra · Find evidence</h3>
             <input
               type="search"
               placeholder="Search by keyword or speaker"
@@ -120,21 +121,21 @@ function ArchivePage({ share }) {
                   .includes(search.trim().toLowerCase()),
               ) && <p>No matching evidence.</p>}
             <h3>Questions</h3>
-            {data.questions.map((q) => (
-              <p key={q.id}>
+            {data.questions.map((q, index) => (
+              <p key={index}>
                 {q.text} × {q.count} ·{" "}
                 {q.reply || (q.answered ? "Answered live" : "Open")}
               </p>
             ))}
             <h3>Tasks</h3>
-            {data.tasks.map((t) => (
-              <p key={t.id}>
+            {data.tasks.map((t, index) => (
+              <p key={index}>
                 {t.done ? "✓" : "○"} {t.text}
               </p>
             ))}
             <h3>Polls</h3>
-            {data.polls.map((t) => (
-              <p key={t.id}>
+            {data.polls.map((t, index) => (
+              <p key={index}>
                 {t.text}:{" "}
                 {t.options
                   .map(
@@ -154,8 +155,8 @@ function ArchivePage({ share }) {
                   .toLowerCase()
                   .includes(search.trim().toLowerCase()),
               )
-              .map((t) => (
-                <p key={t.id}>
+              .map((t, index) => (
+                <p key={index}>
                   {t.name} · {time(t.time)}: {t.text}
                 </p>
               ))}
@@ -509,6 +510,12 @@ function Room({ session, exit }) {
     generation = useRef(0),
     speaking = useRef(false),
     micRef = useRef(true);
+  const [relay, setRelay] = useState(false);
+  const [relayed, setRelayed] = useState({});
+  useEffect(() => {
+    if (relay && !ended && local && socket.current)
+      return localRelay(socket.current, media, screen, setRelayed);
+  }, [relay, ended, !!local]);
   const emit = (type, text = "", extra = {}) =>
     socket.current?.connected &&
     socket.current.emit("event", { type, text, ...extra });
@@ -519,7 +526,9 @@ function Room({ session, exit }) {
     function peer(id) {
       if (peers.current[id]) return peers.current[id];
       const pc = new RTCPeerConnection({
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+        iceServers: ["localhost", "127.0.0.1"].includes(location.hostname)
+          ? []
+          : [{ urls: "stun:stun.l.google.com:19302" }],
       });
       peers.current[id] = pc;
       for (const kind of ["audio", "video"]) {
@@ -610,7 +619,8 @@ function Room({ session, exit }) {
           alerts.current === "all" ||
           alerts.current === (n.type === "left" ? "left" : "joined"))
       ) {
-        speechSynthesis.speak(
+        setNotice(n.name + " has " + n.type + " the meeting.");
+        window.speechSynthesis?.speak(
           new SpeechSynthesisUtterance(`${n.name} has ${n.type} the meeting.`),
         );
       }
@@ -777,6 +787,8 @@ function Room({ session, exit }) {
               });
             }
           } catch (e) {
+            if (g !== generation.current) return;
+            D(e.message);
             X("Translation: " + e.message);
             AM("original");
           }
@@ -838,6 +850,7 @@ function Room({ session, exit }) {
       }
       if (kind === "translate") D(d.answer);
     } catch (e) {
+      if (kind === "translate") D(e.message);
       A(e.message);
     } finally {
       Q(false);
@@ -1183,7 +1196,7 @@ function Room({ session, exit }) {
               off={(!cam && !sharing) || ended}
               name={session.name + " (you)"}
             />
-            {Object.entries(remote).map(([id, s]) => (
+            {Object.entries({ ...remote, ...relayed }).map(([id, s]) => (
               <Video
                 key={id}
                 stream={s}
@@ -1262,6 +1275,19 @@ function Room({ session, exit }) {
             Code: {session.code} ·{" "}
             {state?.people.filter((p) => p.online).length || 0}/8 online
           </p>
+          {!ended &&
+            ["localhost", "127.0.0.1"].includes(location.hostname) &&
+            local && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={relay}
+                  onChange={(e) => setRelay(e.target.checked)}
+                />{" "}
+                Local relay · If video stalls, enable in both windows. Sends
+                audio and video through the local server.
+              </label>
+            )}
           {ended && host && state?.share && (
             <button onClick={() => copy("archive")}>
               Copy Smart Link (anyone with link)
@@ -1388,7 +1414,31 @@ function Room({ session, exit }) {
             >
               Translate latest caption
             </button>
-            <p>{caption}</p>
+            <p aria-live="polite">{caption}</p>
+            <details>
+              <summary>Try offline translation</summary>
+              English, Tamil and Japanese support selected classroom phrases.
+              Other text needs OpenRouter. Choose a listening language, then
+              send a sample to everyone.
+              {[
+                "When is the report due?",
+                "I will send the final report by Thursday.",
+                "வணக்கம்",
+                "ありがとうございます",
+              ].map((text, i) => (
+                <button
+                  key={text}
+                  disabled={ended}
+                  onClick={() =>
+                    emit("transcript", text, {
+                      language: ["en-IN", "en-IN", "ta-IN", "ja-JP"][i],
+                    })
+                  }
+                >
+                  {text}
+                </button>
+              ))}
+            </details>
             <button
               disabled={ended}
               onClick={() => {
@@ -1499,7 +1549,33 @@ function Room({ session, exit }) {
                   {history.map((h) => (
                     <p key={h.code}>
                       {h.title}{" "}
-                      <a href={"/?archive=" + h.share}>Open archive</a>
+                      <a
+                        target="_blank"
+                        rel="noreferrer"
+                        href={"/?archive=" + h.share}
+                      >
+                        Open archive
+                      </a>
+                      {h.pending?.map((t) => (
+                        <button
+                          key={t.id}
+                          disabled={
+                            ended || state.tasks.some((x) => x.origin === t.id)
+                          }
+                          onClick={() =>
+                            emit("task", t.text, {
+                              id: t.id,
+                              owner: t.owner,
+                              due: t.due,
+                            })
+                          }
+                        >
+                          {state.tasks.some((x) => x.origin === t.id)
+                            ? "Added"
+                            : "Carry forward"}{" "}
+                          · {t.text}
+                        </button>
+                      ))}
                     </p>
                   ))}
                   <button
@@ -1677,9 +1753,31 @@ function Room({ session, exit }) {
           )}
           {tab === "Polls" && (
             <>
+              {host && !ended && (
+                <button
+                  onClick={() =>
+                    emit("poll", "How clear was the explanation?", {
+                      options: ["Clear", "Another example", "Please repeat"],
+                    })
+                  }
+                >
+                  Check understanding
+                </button>
+              )}
               {state?.polls.map((p) => (
                 <article key={p.id}>
                   <b>{p.text}</b>
+                  {p.text === "How clear was the explanation?" && (
+                    <p>
+                      {
+                        Object.values(p.votes).filter(
+                          (v) => v === "Another example",
+                        ).length
+                      }{" "}
+                      of {Object.keys(p.votes).length} respondents requested
+                      another example. Only submitted votes count.
+                    </p>
+                  )}
                   {p.options.map((o) => {
                     const n = Object.values(p.votes).filter(
                         (v) => v === o,

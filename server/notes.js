@@ -1,3 +1,4 @@
+import { concept } from "./phrases.js";
 const words = (s) => [
   ...new Set(
     (s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []).filter(
@@ -26,6 +27,7 @@ const words = (s) => [
   ),
 ];
 export function similar(a, b) {
+  if (concept(a) && concept(b)) return concept(a) === concept(b);
   const x = words(a),
     y = words(b);
   return (
@@ -67,9 +69,15 @@ export function notes(lines, kind, text = "") {
         .join("\n\n") || "No explicit questions recorded."
     );
   if (kind === "ask" || kind === "memory") {
-    const q = words(text);
+    const q = words(text).filter(
+      (w) =>
+        !["who", "when", "where", "it", "and", "promised", "said"].includes(w),
+    );
     const hits = lines
-      .map((t) => ({ t, n: q.filter((w) => words(t.text).includes(w)).length }))
+      .map((t) => ({
+        t,
+        n: q.filter((w) => words(t.name + " " + t.text).includes(w)).length,
+      }))
       .filter((x) => x.n)
       .sort((a, b) => b.n - a.n)
       .slice(0, 5);

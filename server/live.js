@@ -1,3 +1,4 @@
+import { phrase } from "./phrases.js";
 import { notes, similar } from "./notes.js";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
@@ -82,7 +83,7 @@ export function setupLive(app, io) {
           : null;
       if (!a) return res.sendStatus(404);
       const { people, chat, ...safe } = a;
-      const clearIds = ({ member, id, ...entry }) => entry;
+      const clearIds = ({ member, id, origin, ...entry }) => entry;
       res.json({
         ...safe,
         highlights: notes(a.transcript, "summary"),
@@ -146,6 +147,9 @@ export function setupLive(app, io) {
             title: a.data.title,
             code: a.code,
             transcript: a.data.transcript,
+            pending: (a.data.tasks || [])
+              .filter((t) => !t.done)
+              .map(({ id, text, owner, due }) => ({ id, text, owner, due })),
             share: a.share,
           })),
       );
@@ -249,11 +253,19 @@ export function setupLive(app, io) {
       res.json({ answer: notes(lines, kind, query), local: true });
     if (kind === "memory" || (!lines.length && kind !== "translate"))
       return fallback();
+    if (kind === "translate") {
+      const translation = phrase(query, language);
+      if (translation)
+        return res.json({ answer: translation, local: true, glossary: true });
+    }
     if (!process.env.OPENROUTER_API_KEY) {
       if (kind === "translate")
         return res
           .status(503)
-          .json({ error: "Translation requires OpenRouter" });
+          .json({
+            error:
+              "Outside the offline glossary. Configure OpenRouter for free-form translation.",
+          });
       return fallback();
     }
     const prompts = {
@@ -312,7 +324,7 @@ export function setupLive(app, io) {
       if (!response.ok)
         throw Error("AI provider unavailable: " + response.status);
       const raw = data.choices[0].message.content.trim();
-      if (!raw) return fallback();
+      if (!raw) throw Error("Empty provider response");
       if (["ask", "poll", "tasks"].includes(kind)) {
         const result = JSON.parse(
           raw.replace(/^```(?:json)?\s*|\s*```$/gi, ""),
@@ -453,6 +465,20 @@ export function setupLive(app, io) {
         publish(r);
       },
     );
+    const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
+      s.handshake.address,
+    );
+    s.on("relay", (type, bytes) => {
+      if (!local || !p?.online || r.ended || !Buffer.isBuffer(bytes)) return;
+      if (
+        (type === "frame" && bytes.length <= 120000) ||
+        (type === "sound" && bytes.length === 8192)
+      )
+        s.to(r.code).volatile.emit("relay", s.id, type, bytes);
+    });
+    s.on("relay-stop", () => {
+      if (p?.online) s.to(r.code).emit("relay-stop", s.id);
+    });
     s.on("signal", ({ to, data } = {}) => {
       if (
         p?.online &&
@@ -523,9 +549,15 @@ export function setupLive(app, io) {
           if (poll && !poll.closed && poll.options.includes(clean))
             poll.votes[p.id] = clean;
         }
-        if (type === "task" && p.host && clean)
+        if (
+          type === "task" &&
+          p.host &&
+          clean &&
+          (!id || !r.tasks.some((t) => t.origin === id))
+        )
           r.tasks.push({
             ...item,
+            origin: id,
             done: false,
             owner: String(owner || "Unassigned"),
             due: String(due || ""),
