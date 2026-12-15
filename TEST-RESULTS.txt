@@ -1,0 +1,33 @@
+HiveMeet UI demo • 15 December 2026
+✔ Tamil question grouping (4.080693ms)
+✔ evidence and missing information (2.125446ms)
+✔ interview pairs (2.856777ms)
+✔ action review (0.303379ms)
+✔ poll draft (0.66872ms)
+✔ Cross-language classroom questions (0.386553ms)
+✔ Offline interpretation and explicit missing coverage (0.316172ms)
+✔ Separate report and launch evidence (0.304313ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.694489
+8 socket clients, ninth rejected, guest restrictions, closed votes, translation, simulated provider citations and end-for-all passed
+Both relay streams playing, audio signal detected
+Microphone and camera toggles and simulated screen share passed
+Raise hand, bookmarks and drafts passed
+Catch-up and automatic Tamil translation passed
+Named departure speech request passed (speech output stubbed)
+HiveMeet-attendance.pdf 23058
+HiveMeet-minutes.pdf 115795
+attendance.csv 150
+Archive checks passed
+Task carryover and completion passed
+Classroom shortcut and interview review passed
+Invalid join passed
+
+✓ built in 897ms
+Desktop and mobile layout checked at 1366 and 390 CSS pixels. Simulated camera, microphone and screen input, localhost relay. External AI provider simulated in integration tests. No live OpenRouter or MongoDB, Windows launcher, physical speech, native display picker or public-network media verification.

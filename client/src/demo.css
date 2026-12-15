@@ -549,3 +549,346 @@ button:focus-visible {
     max-width: 95%;
   }
 }
+:root {
+  --ink: #17273a;
+  --honey: #ffbf32;
+  --cream: #fffbef;
+}
+body {
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+button {
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+  border-radius: 12px;
+}
+button:not(:disabled):hover {
+  box-shadow: 0 3px 10px #0e203321;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #4784db;
+}
+.front,
+.profile-screen {
+  background:
+    radial-gradient(circle at 80% 25%, #ffe5a3, transparent 40%), var(--cream);
+  min-height: 100vh;
+}
+.front {
+  padding: 0 7vw 48px;
+}
+.front nav,
+.front section,
+.front footer {
+  max-width: 1220px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.front nav {
+  padding: 24px 0;
+  border-bottom: 1px solid #18283a20;
+}
+.brand,
+.front .brand {
+  color: var(--ink);
+  letter-spacing: -1px;
+  margin-bottom: 0;
+}
+.front nav button,
+.dash-hero button:first-of-type {
+  background: var(--ink);
+  color: white;
+  border: 0;
+}
+.front button,
+.dash-hero button {
+  padding: 13px 21px;
+  margin: 0;
+  font-weight: 700;
+}
+.front section {
+  padding: clamp(65px, 10vh, 135px) 0;
+}
+.front section > div:first-child {
+  max-width: 540px;
+}
+.front h1 {
+  font-size: clamp(48px, 6vw, 86px);
+  line-height: 1.01;
+  letter-spacing: -0.055em;
+  margin: 18px 0 24px;
+}
+.front section p:not(.eyebrow) {
+  font-size: 19px;
+  line-height: 1.55;
+  margin-bottom: 28px;
+  color: #475566;
+}
+.eyebrow,
+.example > small {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #865209;
+}
+.front a {
+  margin-left: 22px;
+  font-weight: 650;
+}
+.example {
+  position: relative;
+  background: white;
+  border-radius: 26px;
+  padding: 42px;
+  width: min(100%, 460px);
+  box-shadow: 0 18px 60px #58390717;
+  border: 1px solid #f6e5be;
+}
+.example img {
+  position: absolute;
+  width: 114px;
+  right: 18px;
+  top: -62px;
+  transform: rotate(9deg);
+}
+.example h2 {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.example blockquote {
+  border-left: 4px solid var(--honey);
+  background: var(--cream);
+  padding: 16px;
+  border-radius: 0 12px 12px 0;
+}
+.front footer {
+  border-top: 1px solid #18283a20;
+  padding: 28px 0;
+  align-items: start;
+}
+.front footer b {
+  font-size: 19px;
+}
+.front footer p,
+.dash-cards p,
+.dash-main > p {
+  color: #596374;
+  font-size: 15px;
+}
+.profile-screen section,
+.dash-form,
+.dash-cards article {
+  border: 1px solid #ebe7dd;
+  box-shadow: 0 6px 25px #17273a08;
+}
+.profile-screen button,
+.dash-form button {
+  background: var(--honey);
+}
+.dashboard-shell {
+  background: #f8f8f5;
+}
+.dash-nav {
+  padding-top: 34px;
+  border-color: #e7e6df;
+}
+.dash-nav .brand {
+  margin: 0 0 20px 10px;
+}
+.dash-main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 3vw;
+}
+.dash-main > h2 {
+  font-size: 29px;
+  letter-spacing: -0.04em;
+  margin: 0 0 3px;
+}
+.dash-hero {
+  background: linear-gradient(115deg, #ffedb0, #ffbd33);
+  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.dash-hero h1 {
+  letter-spacing: -0.05em;
+  margin-top: 8px;
+}
+.dash-hero button {
+  margin: 22px 10px 0 0;
+  color: var(--ink);
+  border: none;
+}
+.dash-hero img {
+  position: absolute;
+  height: 82%;
+  right: 7%;
+  top: 9%;
+  transform: rotate(10deg);
+}
+.dash-cards article {
+  padding: 22px 26px;
+}
+.dash-cards h2 {
+  margin: 0 0 6px;
+}
+.dash-cards button {
+  margin: 16px 0 0;
+  background: none;
+  color: #8a4c00;
+  border: 0;
+  padding: 0;
+}
+.room time,
+.room .queue,
+.room aside h2 {
+  color: #ffd170;
+}
+.room time {
+  font-variant-numeric: tabular-nums;
+  margin-left: 8px;
+}
+.room .queue,
+.room .saved {
+  padding: 12px;
+  background: #ffffff0b;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.room .controls {
+  margin: 12px 0;
+  gap: 3px;
+}
+.room button {
+  min-height: 38px;
+}
+.room header button:last-child,
+.room .controls button.danger {
+  background: #882f38;
+  border-color: #ac4851;
+  color: white;
+}
+.room .layout > section > label {
+  display: block;
+  padding-top: 8px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+.room input[type="checkbox"] {
+  accent-color: var(--honey);
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.room .caption select {
+  max-width: 95%;
+}
+.room .caption h3 {
+  color: #ffd170;
+  font-weight: 700;
+  font-size: 17px;
+}
+.room aside nav {
+  border-bottom: 1px solid #ffffff21;
+  padding-bottom: 10px;
+}
+.room aside nav button {
+  background: transparent;
+  border: 0;
+  margin: 1px;
+}
+.room aside nav button.active {
+  background: #ffd170;
+  color: var(--ink);
+}
+.room aside textarea,
+.room aside input {
+  background: #181e28;
+  color: white;
+  border: 1px solid #586170;
+}
+.room textarea::placeholder,
+.room input::placeholder {
+  color: #aebaca;
+}
+.room .tile span {
+  padding: 6px 12px;
+  border-radius: 9px;
+}
+@media (max-width: 1010px) {
+  .dash-hero img {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .front section,
+  .front footer {
+    flex-direction: column;
+    align-items: start;
+  }
+  .front section {
+    gap: 88px;
+  }
+  .front nav button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .front .brand {
+    font-size: 21px;
+  }
+  .front nav {
+    gap: 6px;
+  }
+  .example {
+    padding: 26px;
+  }
+  .front a {
+    display: inline-block;
+    margin: 12px 8px;
+  }
+  .dash-nav {
+    padding: 12px;
+    gap: 1px;
+  }
+  .dash-nav .brand {
+    width: 100%;
+    margin: 0 0 8px;
+  }
+  .dash-nav button {
+    font-size: 14px;
+    padding: 9px;
+    margin: 0;
+  }
+  .dash-main {
+    padding: 18px;
+  }
+  .dash-hero {
+    padding: 22px;
+  }
+  .dash-hero button {
+    margin-top: 10px;
+  }
+  .room header {
+    position: static;
+  }
+  .room .layout {
+    display: block;
+  }
+  .room aside {
+    margin-top: 14px;
+  }
+  .room .controls {
+    position: static;
+  }
+  .profile-screen section {
+    padding: 22px;
+  }
+}

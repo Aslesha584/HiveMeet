@@ -260,12 +260,10 @@ export function setupLive(app, io) {
     }
     if (!process.env.OPENROUTER_API_KEY) {
       if (kind === "translate")
-        return res
-          .status(503)
-          .json({
-            error:
-              "Outside the offline glossary. Configure OpenRouter for free-form translation.",
-          });
+        return res.status(503).json({
+          error:
+            "Outside the offline glossary. Configure OpenRouter for free-form translation.",
+        });
       return fallback();
     }
     const prompts = {
@@ -383,6 +381,7 @@ export function setupLive(app, io) {
     const leave = () => {
       if (!p || !p.online) return;
       p.online = false;
+      delete p.raised;
       p.duration += Date.now() - p.joined;
       p.left = Date.now();
       s.to(r.code).emit("peer-left", s.id);
@@ -505,6 +504,11 @@ export function setupLive(app, io) {
           time: Date.now(),
         };
         if (type === "transcript" && clean) r.transcript.push(item);
+        if (type === "raise" && !p.raised) p.raised = Date.now();
+        if (type === "lower") {
+          const target = p.host && id ? r.people.get(id) : p;
+          if (target) delete target.raised;
+        }
         if (type === "chat" && clean) r.chat.push(item);
         if (type === "question" && clean) {
           const match = r.questions.find(

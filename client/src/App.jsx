@@ -4,9 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 
 import "./demo.css";
-import logo from "./assets/logo/logo.jpeg";
-import Landing from "./pages/Landing/Landing";
-import { BrowserRouter } from "react-router-dom";
+import logo from "./assets/logo/hive.png";
 const api = import.meta.env.VITE_API_URL || "";
 const post = async (path, data) => {
   const r = await fetch(api + path, {
@@ -254,21 +252,56 @@ function Home() {
     );
   if (page === "landing")
     return (
-      <BrowserRouter>
-        <div
-          onClick={(e) => {
-            if (
-              e.target.closest("button") &&
-              e.target.textContent !== "Learn More"
-            ) {
-              e.preventDefault();
-              P("profile");
-            }
-          }}
-        >
-          <Landing />
-        </div>
-      </BrowserRouter>
+      <main className="front">
+        <nav>
+          <div className="brand">
+            <img src={logo} alt="" />
+            HiveMeet
+          </div>
+          <button onClick={() => P("profile")}>Set up profile</button>
+        </nav>
+        <section>
+          <div>
+            <p className="eyebrow">CLASSROOMS &amp; PROJECT TEAMS</p>
+            <h1>
+              What did we
+              <br />
+              agree on?
+            </h1>
+            <p>
+              Run a meeting, follow the discussion in your language and check
+              decisions against the speaker’s exact words.
+            </p>
+            <button onClick={() => P("profile")}>Get Started</button>
+            <a href="#tour">Explore features ↓</a>
+          </div>
+          <div className="example">
+            <img src={logo} alt="" />
+            <small>NECTRA / EXAMPLE</small>
+            <h2>When is the report due?</h2>
+            <p>By Thursday. Friday is the launch.</p>
+            <blockquote>
+              “I will send the final report by Thursday.”
+              <br />
+              <small>Mira · 10:31:56 AM</small>
+            </blockquote>
+          </div>
+        </section>
+        <footer id="tour">
+          <div>
+            <b>HiveAlert</b>
+            <p>Hear who leaves while you present.</p>
+          </div>
+          <div>
+            <b>HiveTranslate</b>
+            <p>Choose captions or a supported voice.</p>
+          </div>
+          <div>
+            <b>Nectra</b>
+            <p>Check a decision and assign the next task.</p>
+          </div>
+        </footer>
+      </main>
     );
   if (page === "profile")
     return (
@@ -366,29 +399,56 @@ function Home() {
         {page === "dashboard" && (
           <>
             <div className="dash-hero">
-              <h1>Start Your Next Meeting</h1>
-              <p>Meet. Understand. Act.</p>
-              <button onClick={() => P("create")}>Start Instant Meeting</button>
+              <p className="eyebrow">YOUR MEETING SPACE</p>
+              <h1>Ready to meet?</h1>
+              <p>Start a room or join with a meeting code.</p>
+              <button
+                onClick={() => {
+                  T("Project discussion");
+                  M("Team");
+                  P("create");
+                }}
+              >
+                Start Instant Meeting
+              </button>
               <button onClick={() => P("join")}>Join a meeting</button>
+              <img src={logo} alt="" />
             </div>
             <div className="dash-cards">
               {[
-                ["Meeting history", "Review previous meetings and reports"],
-                ["Nectra AI", "Evidence-based meeting intelligence"],
-                ["HiveAlert", "Intelligent voice notifications"],
-                ["HiveTranslate", "Many-to-one voice interpretation"],
-              ].map(([t, d]) => (
+                [
+                  "Classroom",
+                  "Group questions and check understanding.",
+                  "Class review",
+                ],
+                [
+                  "Team",
+                  "Turn a project discussion into assigned tasks.",
+                  "Project discussion",
+                ],
+                [
+                  "Interview",
+                  "Review questions alongside the replies.",
+                  "Interview",
+                ],
+                [
+                  "Meeting history",
+                  "Revisit transcripts, decisions and reports.",
+                  "",
+                ],
+              ].map(([t, d, title]) => (
                 <article key={t}>
                   <h2>{t}</h2>
                   <p>{d}</p>
                   <button
-                    onClick={() =>
-                      t === "Meeting history" ? historyLoad() : P("create")
-                    }
+                    onClick={() => {
+                      if (!title) return historyLoad();
+                      T(title);
+                      M(t);
+                      P("create");
+                    }}
                   >
-                    {t === "Meeting history"
-                      ? "View history"
-                      : "Start a meeting"}
+                    {title ? "Set up " + t.toLowerCase() : "View history"} →
                   </button>
                 </article>
               ))}
@@ -449,7 +509,24 @@ function Home() {
     </main>
   );
 }
+function Clock({ start, end }) {
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    if (end) return;
+    const timer = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [end]);
+  const sec = Math.max(0, Math.floor(((end || now) - start) / 1000));
+  return (
+    <time title="Meeting duration">
+      {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}
+    </time>
+  );
+}
 function Room({ session, exit }) {
+  const [saved, save] = useState([]);
+  const drafts = useRef({});
+
   const [connection, setConnection] = useState("Joining"),
     [filter, setFilter] = useState(""),
     [notice, setNotice] = useState("");
@@ -1013,12 +1090,25 @@ function Room({ session, exit }) {
     header();
     try {
       const blob = await (await fetch(logo)).blob();
-      const data = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(blob);
+      const stamp = await createImageBitmap(blob, {
+        resizeWidth: 160,
+        resizeHeight: 160,
+        resizeQuality: "high",
       });
-      doc.addImage(data, "JPEG", 180, 8, 16, 16);
+      const mark = document.createElement("canvas");
+      mark.width = mark.height = 160;
+      mark.getContext("2d").drawImage(stamp, 0, 0);
+      stamp.close();
+      doc.addImage(
+        mark.toDataURL("image/png"),
+        "PNG",
+        180,
+        8,
+        16,
+        16,
+        undefined,
+        "FAST",
+      );
     } catch {}
     const line = (text) => {
       doc.setFontSize(10);
@@ -1170,7 +1260,8 @@ function Room({ session, exit }) {
           {state?.title || session.code}
         </strong>
         <span>
-          {state?.mode} · {ended ? "Ended" : connection}
+          {state?.mode} · {ended ? "Ended" : connection}{" "}
+          {state?.started && <Clock start={state.started} end={state.ended} />}
         </span>
         <span role="status">{notice}</span>
         {!ended && <button onClick={() => copy("join")}>Copy invite</button>}
@@ -1212,7 +1303,34 @@ function Room({ session, exit }) {
               />
             ))}
           </div>
+          {!ended && state?.people.some((p) => p.online && p.raised) && (
+            <div role="status" className="queue">
+              Hands raised{" "}
+              {state.people
+                .filter((p) => p.online && p.raised)
+                .sort((a, b) => a.raised - b.raised)
+                .map((p, i) => (
+                  <span key={p.id}>
+                    {" "}
+                    {i + 1}. {p.name}{" "}
+                    {host && (
+                      <button onClick={() => emit("lower", "", { id: p.id })}>
+                        Lower {p.name}’s hand
+                      </button>
+                    )}
+                  </span>
+                ))}
+            </div>
+          )}
           <div className="controls">
+            {!ended &&
+              (state?.people.find((p) => p.id === session.member)?.raised ? (
+                <button className="active" onClick={() => emit("lower")}>
+                  Lower hand
+                </button>
+              ) : (
+                <button onClick={() => emit("raise")}>Raise hand</button>
+              ))}
             <button
               disabled={ended || !media.current?.getAudioTracks().length}
               onClick={() => {
@@ -1261,6 +1379,7 @@ function Room({ session, exit }) {
             </button>
             {host && (
               <button
+                className="danger"
                 disabled={ended}
                 onClick={() => {
                   if (window.confirm("End this meeting for everyone?"))
@@ -1496,8 +1615,9 @@ function Room({ session, exit }) {
                 className={tab === x ? "active" : ""}
                 key={x}
                 onClick={() => {
+                  drafts.current[tab] = input;
                   B(x);
-                  I("");
+                  I(drafts.current[x] || "");
                   setFilter("");
                 }}
               >
@@ -1506,6 +1626,34 @@ function Room({ session, exit }) {
             ))}
           </nav>
           <h2>{tab}</h2>
+          {tab === "Transcript" && (
+            <div className="saved">
+              <p>
+                Bookmarks are private to this window. Download before leaving.
+              </p>
+              {!!saved.length && (
+                <button
+                  onClick={() => {
+                    const body = state.transcript
+                      .filter((t) => saved.includes(t.id))
+                      .map(
+                        (t) => time(t.time) + " · " + t.name + " — " + t.text,
+                      )
+                      .join("\n");
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(
+                      new Blob([body], { type: "text/plain;charset=utf-8" }),
+                    );
+                    a.download = "HiveMeet-bookmarks.txt";
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                  }}
+                >
+                  Download bookmarks ({saved.length})
+                </button>
+              )}
+            </div>
+          )}
           {tab === "Transcript" && (
             <input
               type="search"
@@ -1650,6 +1798,19 @@ function Room({ session, exit }) {
                       {t.name} · {time(t.time)}
                     </small>
                     <p>{t.text}</p>
+                    {tab === "Transcript" && (
+                      <button
+                        onClick={() =>
+                          save((old) =>
+                            old.includes(t.id)
+                              ? old.filter((x) => x !== t.id)
+                              : [...old, t.id],
+                          )
+                        }
+                      >
+                        {saved.includes(t.id) ? "Remove bookmark" : "Bookmark"}
+                      </button>
+                    )}
                     {tab === "Questions" && (
                       <>
                         <small>

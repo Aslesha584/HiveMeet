@@ -45,3 +45,9 @@ Run node --test notes.test.js inside server. For the optional browser test, star
 - Hosts can use Polls → Check understanding. Participants can request another example voluntarily. Counts are based only on respondents. Polls are not anonymous.
 - Add a task, end the meeting, and start a second one in the same browser. Under Nectra choose Load meeting history and Carry forward. This copies an unfinished task into the current meeting once. The original stays unchanged.
 - Run node tests/rooms.mjs from the project root after installing both packages. This starts a temporary isolated server and simulates the external provider. The browser test uses fake camera and mic feeds and intercepts announcement text. Set CHROME_BIN if using your own Chromium executable.
+
+## UI and accessibility update
+
+On Windows, extract the complete folder and double-click Start-HiveMeet.cmd with Node 24 installed, or use the two terminals above. Close both terminal windows when finished. Use a normal and a private window for two separate people.
+
+Use the Classroom, Interview or Team shortcut. Guests can raise a hand and the host can lower it after answering. The timer shows elapsed room time. Switching sidebar tabs preserves typed drafts until leaving the room. Transcript → Bookmark saves selected lines privately in this window. Download bookmarks before leaving. See HiveMeet-Quick-Guide.pdf for a walkthrough.

@@ -1,5 +1,15 @@
 from playwright.sync_api import sync_playwright
-import re
+import re,os
+def capture(p,label):
+ if not os.getenv('HIVE_SCREENSHOTS'):return
+ p.wait_for_timeout(300)
+ for width in (1366,390):
+  p.set_viewport_size({'width':width,'height':850})
+  p.wait_for_timeout(200)
+  print(label,width,p.evaluate('document.documentElement.scrollWidth'))
+  p.screenshot(path=f"/tmp/{label}{width}.png",full_page=True)
+ p.set_viewport_size({'width':1366,'height':850})
+
 errors=[]
 w=sync_playwright().start()
 b=w.chromium.launch(executable_path=__import__('os').getenv('CHROME_BIN'),args=['--no-sandbox','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
@@ -7,9 +17,9 @@ url='http://127.0.0.1:5173/'
 def click(p,x):p.get_by_role('button',name=x,exact=True).first.click()
 def profile(n,path=''):
  p=b.new_page();p.set_default_timeout(14000);p.on('pageerror',lambda e: errors.append(str(e)));p.goto(url+path)
- if not path:click(p,'Get Started')
+ if not path:capture(p,'Home');click(p,'Get Started')
  p.get_by_placeholder('Your name').fill(n);p.get_by_placeholder('Email').fill(n+'@example.com');click(p,'Continue');return p
-h=profile('Host');click(h,'Start Instant Meeting');click(h,'Create meeting');h.wait_for_selector('.room')
+h=profile('Host');capture(h,'Dashboard');click(h,'Start Instant Meeting');click(h,'Create meeting');h.wait_for_selector('.room')
 code=re.search('Code: (\\w+)',h.inner_text('body'))[1];print(code)
 click(h,'Transcript');h.locator('textarea').fill('We agreed to launch the project on Friday.');click(h,'Add')
 h.get_by_label('HiveAlert',exact=False).check()
@@ -20,6 +30,19 @@ for p in [h,g]:
  p.wait_for_function("document.querySelectorAll('video')[1]?.videoWidth===480 && document.querySelectorAll('video')[1].currentTime>0.3")
  assert p.evaluate("""async()=>{const v=document.querySelectorAll('video')[1],c=new AudioContext(),a=c.createAnalyser();await c.resume();c.createMediaStreamSource(v.srcObject).connect(a);const samples=new Float32Array(a.fftSize);for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,50));a.getFloatTimeDomainData(samples);if(samples.some(x=>Math.abs(x)>.001)){await c.close();return true}}await c.close();return false}""")
 print("Both relay streams playing, audio signal detected")
+click(g,'Mute');click(g,'Unmute');click(g,'Camera off');click(g,'Camera on')
+g.evaluate("""navigator.mediaDevices.getDisplayMedia=async()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');ctx.fillStyle='red';ctx.fillRect(0,0,640,360);return canvas.captureStream(8)};true""")
+click(g,'Share screen');g.get_by_text('Stop sharing',exact=True).wait_for()
+h.wait_for_function("""()=>{const ctx=document.createElement('canvas').getContext('2d');ctx.drawImage(document.querySelectorAll('video')[1],0,0,20,20);return ctx.getImageData(10,10,1,1).data[0]>220}""")
+click(g,'Stop sharing');g.get_by_text('Share screen',exact=True).wait_for()
+print('Microphone and camera toggles and simulated screen share passed')
+click(g,'Raise hand');h.get_by_text('Lower Guest’s hand').wait_for();click(h,'Lower Guest’s hand');g.get_by_text('Raise hand').wait_for()
+click(h,'Transcript');h.get_by_role('button',name='Bookmark',exact=True).first.click()
+with h.expect_download() as dl:click(h,'Download bookmarks (1)')
+assert 'Friday' in dl.value.path().read_text()
+click(h,'Chat');h.locator('textarea').fill('private draft');click(h,'Questions');click(h,'Chat');assert h.locator('textarea').input_value()=='private draft'
+click(h,'Nectra');capture(h,'Room')
+print('Raise hand, bookmarks and drafts passed')
 click(g,'Catch up');g.locator('.ai-result').get_by_text('Friday',exact=False).first.wait_for()
 h.get_by_label('Automatic translation').check()
 g.get_by_text('Try offline translation').click()
@@ -47,6 +70,7 @@ h.on('dialog',lambda d:d.accept());click(h,'End for all');g.get_by_text('Meeting
 click(h,'Attendance')
 for label in ['Download attendance PDF','Download meeting minutes','Download attendance CSV']:
  with h.expect_download() as dl:click(h,label)
+ assert 10<dl.value.path().stat().st_size<1000000
  print(dl.value.suggested_filename,dl.value.path().stat().st_size)
 click(h,'Return to dashboard');click(h,'Meeting history');h.get_by_text('Open archive').click();h.get_by_text('Nectra · Find evidence').wait_for();data=h.request.get(url+'api/archive/'+h.url.split('archive=')[1]).json()
 assert not any(x in data for x in ('people','chat','secret')) and 'member' not in str(data)
@@ -55,5 +79,11 @@ print('Archive checks passed')
 h.goto(url);click(h,'Start Instant Meeting');click(h,'Create meeting');click(h,'Load meeting history')
 carry=h.get_by_role('button',name=re.compile('Carry forward')).first;carry.click();click(h,'Tasks');h.get_by_text('Pending').wait_for();click(h,'Pending');h.get_by_text('Completed',exact=True).wait_for()
 print('Task carryover and completion passed')
+click(h,'End for all');click(h,'Return to dashboard')
+click(h,'Set up classroom →');assert h.locator('select').input_value()=='Classroom'
+click(h,'Home');click(h,'Set up interview →');click(h,'Create meeting');click(h,'Transcript')
+h.locator('textarea').fill('Describe your project?');click(h,'Add');click(h,'Nectra');click(h,'Interview insights')
+h.locator('.ai-result').get_by_text('Question:',exact=False).first.wait_for()
+print('Classroom shortcut and interview review passed')
 bad=profile('Invalid','?join=badcode');bad.get_by_text('Unable to join').wait_for()
 print('Invalid join passed');b.close();assert not errors,errors
