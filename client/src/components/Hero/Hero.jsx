@@ -45,6 +45,7 @@ function Hero() {
           </button>
 
           <button
+            onClick={()=>document.getElementById("features")?.scrollIntoView({behavior:"smooth"})}
             className="border-2 border-yellow-500 text-yellow-600 px-8 py-4 rounded-xl font-semibold hover:bg-yellow-50 transition duration-300"
           >
             Learn More

@@ -26,12 +26,12 @@ function Footer() {
             Home
           </a>
 
-          <a href="#" className="text-gray-600 hover:text-amber-500 hover:scale-110 transition-all duration-300">
+          <a href="#features" className="text-gray-600 hover:text-amber-500 hover:scale-110 transition-all duration-300">
             Features
           </a>
 
           <a href="#" className="text-gray-600 hover:text-amber-500 hover:scale-110 transition-all duration-300">
-            Contact
+            Back to top
           </a>
 
         </div>
