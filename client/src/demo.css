@@ -892,3 +892,7 @@ textarea:focus-visible {
     padding: 22px;
   }
 }
+.front button.guided {background:#fff8e2;color:#312912;border:1px solid #b89c59;margin:8px}
+.walk {display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 3%;background:#fff4cd;color:#3a3118;font-size:14px}
+.walk button {padding:7px 12px;background:#292a24;color:white;border-radius:9px}
+@media(max-width:580px){.front button.guided{margin:6px 0}.walk{gap:5px}.walk span{display:none}}

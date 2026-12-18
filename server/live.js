@@ -2,7 +2,24 @@ import { phrase } from "./phrases.js";
 import { notes, similar } from "./notes.js";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
-export function setupLive(app, io) {
+export function setupLive(app, io, { shareTranslations = true } = {}) {
+  const pending = new WeakMap();
+  async function request(room, kind, url, options) {
+    async function run() {
+      const response = await fetch(url, options);
+      if (!response.ok) throw Error("AI provider unavailable: " + response.status);
+      return response.json();
+    }
+    if (!shareTranslations || kind !== "translate") return run();
+    if (!pending.has(room)) pending.set(room, new Map());
+    const jobs = pending.get(room);
+    const key = options.body;
+    if (jobs.has(key)) return jobs.get(key);
+    if (jobs.size >= 64) return run();
+    const job = run().finally(() => jobs.delete(key));
+    jobs.set(key, job);
+    return job;
+  }
   const valid = (n, e) =>
     typeof n === "string" &&
     n.trim() &&
@@ -229,6 +246,11 @@ export function setupLive(app, io) {
       (!person.online && !r.ended)
     )
       return res.status(403).json({ error: "Rejoin the meeting to continue" });
+    if (!["ask","summary","tasks","poll","memory","catchup","interview","translate"].includes(kind))
+      return res.status(400).json({error:"Unknown operation"});
+    if (kind === "translate" && (typeof text !== "string" || !text.trim() || text.length>5000 ||
+      !["English","Tamil","Japanese","Hindi","Telugu","Malayalam","Kannada","Korean","Chinese","French","German","Spanish","Arabic","Bengali","Portuguese"].includes(language)))
+      return res.status(400).json({error:"Check the caption and listening language."});
     let lines =
       kind === "catchup"
         ? r.transcript.filter((t) => t.time < person.first)
@@ -282,7 +304,7 @@ export function setupLive(app, io) {
     };
     if (!prompts[kind]) return res.sendStatus(400);
     try {
-      const response = await fetch(
+      const data = await request(r, kind,
         "https://openrouter.ai/api/v1/chat/completions",
         {
           method: "POST",
@@ -318,9 +340,7 @@ export function setupLive(app, io) {
           signal: AbortSignal.timeout(30000),
         },
       );
-      const data = await response.json();
-      if (!response.ok)
-        throw Error("AI provider unavailable: " + response.status);
+
       const raw = data.choices[0].message.content.trim();
       if (!raw) throw Error("Empty provider response");
       if (["ask", "poll", "tasks"].includes(kind)) {

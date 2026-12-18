@@ -168,8 +168,9 @@ export default function App() {
   return share ? <ArchivePage share={share} /> : <Home />;
 }
 function Home() {
-  const [name, N] = useState(localStorage.getItem("name") || ""),
-    [email, E] = useState(localStorage.getItem("email") || ""),
+  const guestDemo = new URLSearchParams(location.search).get("practice")==="guest";
+  const [name, N] = useState(guestDemo ? "Demo guest" : localStorage.getItem("name") || ""),
+    [email, E] = useState(guestDemo ? "guest@example.org" : localStorage.getItem("email") || ""),
     [code, C] = useState(
       new URLSearchParams(location.search).get("join") || "",
     ),
@@ -188,6 +189,13 @@ function Home() {
       .then(setStatus)
       .catch(() => setStatus(false));
   }, []);
+  async function demo() {
+    try {
+      const name="Demo host", email="host@example.org";
+      const room=await post("/api/live",{name,email,title:"Sample classroom",mode:"Classroom",ownerKey:ownerKey()});
+      S({...room,name,email,ownerKey:ownerKey(),member:crypto.randomUUID(),secret:crypto.randomUUID(),demo:true});
+    } catch { X("Could not start the demo. Keep the server window open and retry."); }
+  }
   async function start(create) {
     try {
       X("");
@@ -195,8 +203,8 @@ function Home() {
       if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email))
         throw Error("Enter name and valid email");
       if (!create && !code.trim()) throw Error("Enter a meeting code");
-      localStorage.setItem("name", name);
-      localStorage.setItem("email", email);
+      if (!guestDemo) localStorage.setItem("name", name);
+      if (!guestDemo) localStorage.setItem("email", email);
       const d = create
         ? await post("/api/live", {
             name,
@@ -221,7 +229,7 @@ function Home() {
               secret: crypto.randomUUID(),
             };
       sessionStorage.setItem(key, JSON.stringify(credentials));
-      S({ ...d, ...credentials, name, email, ownerKey: ownerKey() });
+      S({ ...d, ...credentials, name, email, guestDemo, ownerKey: guestDemo ? crypto.randomUUID() : ownerKey() });
     } catch (e) {
       X(e.message);
     }
@@ -273,7 +281,8 @@ function Home() {
               decisions against the speaker’s exact words.
             </p>
             <button onClick={() => P("profile")}>Get Started</button>
-            <a href="#tour">Explore features ↓</a>
+            <button className="guided" onClick={demo}>Try classroom demo</button><small style={{display:"block",marginTop:10}}>Two sample notes. Media uses the local relay in this demo.</small>
+            {error && <p role="alert">{error}</p>}
           </div>
           <div className="example">
             <img src={logo} alt="" />
@@ -313,8 +322,8 @@ function Home() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              localStorage.setItem("name", name);
-              localStorage.setItem("email", email);
+              if (!guestDemo) localStorage.setItem("name", name);
+              if (!guestDemo) localStorage.setItem("email", email);
               if (code && location.search.includes("join=")) start(false);
               else P("dashboard");
             }}
@@ -332,7 +341,7 @@ function Home() {
               value={email}
               onChange={(e) => E(e.target.value)}
             />
-            <button>Continue</button>
+            {guestDemo && <p>Practice guest with local media relay. Microphone starts muted.</p>}<button>Continue</button>
           </form>
           <small>Demo profile — no password authentication</small>
           <p role="alert">{error}</p>
@@ -587,7 +596,7 @@ function Room({ session, exit }) {
     generation = useRef(0),
     speaking = useRef(false),
     micRef = useRef(true);
-  const [relay, setRelay] = useState(false);
+  const [relay, setRelay] = useState(!!(session.demo || session.guestDemo));
   const [relayed, setRelayed] = useState({});
   useEffect(() => {
     if (relay && !ended && local && socket.current)
@@ -715,6 +724,10 @@ function Room({ session, exit }) {
         H(d.host);
         hostRef.current = d.host;
         U(d.state);
+        if (session.demo && d.host && !d.state.transcript.length) {
+          emit("transcript","We agreed to launch the project on Friday.",{language:"en-IN"});
+          emit("transcript","I will send the final report by Thursday.",{language:"en-IN"});
+        }
         for (const id of d.peers) {
           const pc = peer(id);
           await pc.setLocalDescription(await pc.createOffer());
@@ -754,6 +767,11 @@ function Room({ session, exit }) {
           }
         }
         const m = new MediaStream(tracks);
+        if (session.guestDemo) {
+          m.getAudioTracks().forEach(t=>t.enabled=false);
+          J(false);
+          micRef.current=false;
+        }
         if (!tracks.some((t) => t.kind === "audio"))
           X(
             "Microphone unavailable. Check browser permissions and device access.",
@@ -910,7 +928,7 @@ function Room({ session, exit }) {
       A(
         kind === "tasks"
           ? "Review suggested tasks before adding them."
-          : (d.local ? "Transcript tools · local results\n" : "") + d.answer,
+          : (d.local ? "Local excerpts · Check the original wording before relying on a match.\n" : "") + d.answer,
       );
       if (kind === "tasks" && d.answer.startsWith("No transcript")) {
         ST([]);
@@ -1268,6 +1286,13 @@ function Room({ session, exit }) {
         <button onClick={exit}>Leave</button>
       </header>
       {error && <p className="error">{error}</p>}
+      {session.demo && !ended && <div className="walk">
+        <b>Sample transcript</b>
+        <button disabled={busy} onClick={()=>{B("Nectra");ai("ask","report")}}>Find report evidence</button>
+        <button disabled={busy} onClick={()=>{B("Nectra");ai("summary")}}>Review decisions</button>
+        <button onClick={()=>window.open("/?join="+session.code+"&practice=guest","_blank","noopener")}>Open guest tab</button>
+        <span>Guest starts muted. Local relay is on.</span>
+      </div>}
       {ended && (
         <div className="ended-banner">
           <h2>Meeting completed</h2>
@@ -1490,8 +1515,7 @@ function Room({ session, exit }) {
                 onChange={(e) => {
                   if (
                     e.target.value !== "original" &&
-                    !speechSynthesis
-                      .getVoices()
+                    !window.speechSynthesis?.getVoices()
                       .some((v) =>
                         v.lang
                           .toLowerCase()

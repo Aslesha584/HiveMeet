@@ -1,0 +1,18 @@
+From a GitHub checkout, run npm ci in both server and client, then npm run build in client. The prebuilt classroom ZIP already includes these files. The walkthrough, review and report are distributed separately.
+
+Start with HiveMeet-Walkthrough.mp4 for a 36-second silent, captioned recording of the running demo.
+
+HIVEMEET | LIVE-IN-LAB | 18 DECEMBER 2026
+
+For a walkthrough, open HiveMeet-Review.html. It includes real test screens, interactive benchmark results and viva questions. No installation needed.
+
+For the live classroom, extract the whole ZIP and double-click Open-HiveMeet.cmd on Windows with Node.js 24 installed. The browser opens automatically. If needed, copy the printed local address to Chrome or Edge. Keep the console open. Use headphones. No npm install, database or API key needed for this launcher.
+
+Three-minute demo
+1. Select Try classroom demo. Allow camera and microphone for media. The two sample notes work without speech recognition.
+2. Select Find report evidence. Show the speaker, time and Thursday deadline. Review decisions shows the Friday launch.
+3. Scroll to HiveTranslate and select Translate latest caption with Tamil selected. For other examples, expand Try offline translation.
+4. Turn on HiveAlert. Open guest tab and choose Continue. Keep the guest muted. Have the guest leave. Wait about six seconds for the named departure notification. Voice depends on installed browser voices.
+5. In Nectra choose Suggest poll and publish it, or extract action items and confirm one. End for all. Under Attendance download the minutes and attendance before closing the console. Stop the server with Ctrl+C.
+
+If the browser already remembers a regular profile, use a private window for the landing page. Only use fictional data. Do not share camera access without consent. Browser speech services may send audio externally. This version is for one computer, not a public meeting link.

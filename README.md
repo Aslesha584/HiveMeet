@@ -1,3 +1,9 @@
+## Classroom release
+
+For this GitHub checkout, use Node 24. Run npm ci in server, then npm ci and npm run build in client. From the repository root run node server/local.js. Open the printed loopback URL. The standalone review and supporting materials are distributed separately. Use the synthetic classroom only.
+
+For faculty review use START-HERE.txt and Open-HiveMeet.cmd. The following setup is for developers only.
+
 # HiveMeet | Local demo
 
 Install Node 24. Open two PowerShell terminals in the extracted HiveMeet-main folder.
