@@ -1,0 +1,162 @@
+FINAL SEARCH & QUESTION USABILITY REVISION — CURRENT VALIDATION
+PASS: tests/transcript-search.mjs exercised the shipped component logic:
+form submit (button/Enter path), literal case-insensitive search by speaker or
+text, highlights, special characters, no-match feedback, clearing results,
+notes retained, question counts/statuses, stored replies.
+PASS: tests/portable-final.mjs actual portable server including grouped repeated
+questions, host answer status and archive persistence, plus prior integration.
+PASS: tests/approved-controls.mjs; tests/transcript-report.mjs (mock PDF writer).
+PASS: 23/23 notes tests, 12/12 retrieval fixtures, 8/8 stress fixtures,
+16/16 developer-authored synthetic question checks. Bundle syntax checked.
+No Chromium binary is available for a rendered browser test here. Real Windows
+mic/camera/media, browser layout, keyboard interaction and PDF output require
+a rehearsal. Synthetic test results are not independent research accuracy.
+Source and portable bundle changed only for approved search/question fixes.
+
+APPROVED INTERFACE REVISION — CURRENT VALIDATION
+PASS: 23/23 Node notes tests; 12/12 retrieval fixtures; 8/8 stress fixtures;
+16/16 synthetic adaptive-question checks.
+PASS: actual portable server integration: two clients, host/guest permissions,
+timestamps, catch-up data, polls and vote, action extraction, archive,
+dashboard memory search and unauthorized/other-owner isolation, offline reader.
+PASS: tests/approved-controls.mjs validates shipped placement, conditional
+visibility and dashboard submit via isolated component/control checks.
+PASS: transcript-report.mjs mocked PDF writer and separate attendance.
+PASS: JavaScript bundle syntax. Original speech/media logic left unchanged.
+BLOCKED: Chromium executable not installed; full browser UI, real Windows
+microphone/video/media and exported PDF rendering remain unverified in this
+revision. No 100% or publication acceptance claims.
+
+SPEAKER-WISE FACULTY / RESEARCH EDITION — LATEST VALIDATION
+PASS: 23/23 automated Node notes and transcript tests.
+PASS: 12/12 evidence retrieval fixtures and 8/8 additional stress fixtures.
+PASS: 16/16 developer-authored synthetic adaptive-question checks; 13/13
+input rows retained in the synthetic transcript corpus. See research/synthetic-results.json.
+PASS: portable-final.mjs real portable server, two WebSocket clients, role access,
+poll/vote, dynamic question choices, speaker-only answers, source timestamps,
+archive, speaker-specific retrieval, and offline reader (minimal DOM).
+PASS: transcript-report.mjs exercises shipped client report click handlers with
+a mocked PDF writer; verifies transcript content/name and separate attendance
+content. Does not test actual browser PDF rendering/download.
+PASS: server, client bundle and offline bundle syntax checks.
+PASS: Linux local Whisper initialization and all-zero PCM guard (not real speech).
+BLOCKED: full browser end-to-end run; Chromium binary absent in this environment.
+NOT VALIDATED: Windows physical mic or camera, actual media calls, voice alerts,
+screen share, rendering or real speech accuracy for this revision. These features
+are preserved rather than replaced. No publication acceptance or 100% guarantee.
+No independent real-participant research study has been performed.
+
+OLDER REVISION LOGS (historical only)
+HiveMeet local English speech | 20 December 2026
+Tests on Linux x64 with Chromium, Node 25.9.0 and whisper.cpp v1.7.6. Windows binaries included but not executed. Physical mic and the user's voice not tested.
+
+Browser audio checks (tests/passage.py, local Whisper enabled)
+Chromium's file-backed mic received a generated English WAV and a 41.17-second combined WAV containing synthetic speech and the recorded human speech sample jfk.wav from whisper.cpp. No speech recognition events were mocked for these two tests. The shorter passage included a submission date and a review day. The longer test saved eight timestamped entries including the final Monday sentence after the host ended the meeting. The PDF downloaded and the archive returned the December submission date. One initial long test failed on "chapter". After adjusting the silence padding and gain, it passed on rerun. These tests do not measure general accuracy. The engine missed the name Priya and sometimes changed "agreed" to "are free". Check dates, names and any decision before relying on it.
+To reproduce with equivalent audio use the local launcher on port 5195, set TEST_AUDIO to a 48 kHz mono WAV path and AUDIO_MS to the stop time in milliseconds. Test expects project, December and Friday. LONG_AUDIO=1 also checks country, chapter and Monday.
+
+Separate browser fallback regression tests used HIVEMEET_BROWSER_ONLY=1, fake devices and simulated speech events. Browser suite status 0 means pass. Room tests checked eight connections, not eight simultaneous live speech engines. Provider comparisons intercepted outbound requests.
+✔ Tamil question grouping (1.01817ms)
+✔ evidence and missing information (4.922888ms)
+✔ interview pairs (1.010518ms)
+✔ action review (0.223302ms)
+✔ poll draft (0.281978ms)
+✔ Cross-language classroom questions (0.154399ms)
+✔ Offline interpretation and explicit missing coverage (0.126227ms)
+✔ Separate report and launch evidence (1.852536ms)
+✔ Collective and passive statements do not assign an individual actor (1.921309ms)
+✔ Poll-only meeting answers without speech or voter IDs (1.551941ms)
+✔ Overview, decisions and assignments are available without a language model (0.952453ms)
+✔ All date mentions survive a long meeting, including split dates (1.665369ms)
+✔ Submission date and review date stay distinct (0.521844ms)
+✔ Date lookup distinguishes a modal verb from the month of May (0.185535ms)
+✔ Evidence for a named task and no unsupported invoice approval (0.334065ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.920179
+8 socket clients, ninth rejected, guest restrictions, closed votes, agenda timing, decision permissions, simulated provider citations and end-for-all passed
+16 synthetic action/decision fixtures passed. Development checks only.
+Simulated provider configuration {
+  ask: 1,
+  summary: 1,
+  poll: 1,
+  tasks: 1,
+  catchup: 1,
+  interview: 1,
+  memory: 0
+} attempts: 6
+Local-only {
+  ask: 0,
+  summary: 0,
+  poll: 0,
+  tasks: 0,
+  catchup: 0,
+  interview: 0,
+  memory: 0
+} attempts: 0
+presentation
+0
+Five questions checked in live room, shared archive and offline Nectra. Simulated speech. All 15 checks passed.
+automatic
+0
+Automatic notes: no capture before join, permission denial visible, pending retry cancelled by mute, unmute resumed, saved date in chatbot and recap, no restart after end.
+voice
+0
+Simulated speech checks passed: no notes, network failure, restart, mute, stale callback rejection, host and guest draft flush, unverified label.
+dates
+0
+Opt-in mic backup playback and download with synthetic audio, repeated finals, withdrawn draft, date lookup, responsive layout and offline split date answer passed.
+recap
+0
+Final speech and typed note passed with simulated speech recognition
+Host exit, desktop/mobile recap, archive chatbot, privacy checks and history exports passed
+local-review
+0
+Source jump, return, task review, date and owner, duplicate check and mobile layout passed
+Offline reopening, question search, private field exclusion, safe text rendering and task details passed
+activity
+0
+Zero speech entries with a real poll: live summary, recap, shared and offline Nectra all returned the submitted vote count.
+browser
+0
+Task carryover and completion passed
+Classroom shortcut and interview review passed
+Invalid join passed
+guide
+0
+Default practice relay video verified and guest starts muted
+Guided meeting, sample evidence, decision, guest tab and host end passed
+tone
+0
+
+Synthetic 440 Hz relay test. Matching frequency windows / silent windows, 40 per stage: [40, 0] [0, 40] [40, 0]
+peer
+0
+Incoming non-silent audio and video verified
+Media path: local fallback
+Incoming non-silent audio and video verified
+
+Summary coverage update: 16/16 Node notes tests passed; portable and browser JavaScript syntax checked. Windows microphone and end-to-end UI not tested for this revision. Extractive minutes, not generative AI.
+
+FINAL ADAPTIVE MINUTES REVISION — CURRENT VALIDATION
+PASS: 20/20 Node automated notes tests, including dynamic question selection,
+mode-specific questions, long content, negative/conditional statements,
+timestamps, source links, split dates and no invented absent categories.
+PASS: evidence retrieval fixtures 12/12 and stress fixtures 8/8.
+PASS: portable-final.mjs — actual portable server, two native WebSocket
+clients, host/guest permissions, transcript, agenda, polls, vote, adaptive
+questions, timestamped direct answers, end-for-all, archive and offline
+reader (minimal DOM test).
+PASS: local Linux Whisper binary and model initialization; digital silence
+guard. Before the guard the model returned "You" on a silent synthetic clip;
+the guard skips all-zero PCM only. Real speech accuracy not tested.
+PASS: server and client/offline bundle JavaScript syntax.
+BLOCKED: browser end-to-end tests (Chromium launcher executable missing).
+Not verified in this revision: physical microphone on Windows, browser
+rendering and media, actual WebRTC call, voice alerts, screen sharing, PDF
+download via UI, every original workflow. Existing code retained for these.
+No assertion of 100% feature correctness, perfect summary or transcription.

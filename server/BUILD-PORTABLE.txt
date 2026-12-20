@@ -1,0 +1,2 @@
+Developer rebuild only. Run npm ci --ignore-scripts in server. From the project root using esbuild 0.28.2 in Bash run
+esbuild server/local.js --bundle --platform=node --format=cjs --target=node22 '--define:import.meta.url=moduleURL' '--banner:js=var moduleURL=require("node:url").pathToFileURL(__filename).href;' --outfile=server/hivemeet.cjs

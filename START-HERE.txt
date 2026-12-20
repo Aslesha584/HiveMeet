@@ -1,0 +1,59 @@
+HiveMeet | Local English speech edition
+Windows x64 with Node 24 or 25
+
+1. Stop older HiveMeet servers with Ctrl+C. Extract All into a new folder. Open Open-HiveMeet.cmd.
+2. The terminal should say English speech: local Whisper. Open its printed address in Chrome.
+3. Inform participants that unmuted speech becomes shared notes. Allow microphone access.
+4. Choose English (India) or English (US). Check the label Local Whisper · English.
+   Speak normally. A pause of just over a second or about 21 seconds of continuous speech
+   sends the next piece to the speech engine on this computer. Allow time for processing.
+   Mute the second tab if testing alone. Use headphones to avoid capturing other voices twice.
+5. Watch the number from your mic. Use Review notes and the date question when relevant. End for all, keeping
+   the tab and terminal open until the recap appears. The speaker-wise transcript includes every saved utterance.
+   Download the transcript and offline Nectra before closing the server.
+
+If you see Browser speech, the local engine is not active. Other languages use the browser.
+Browser speech can send audio online. If local Whisper is unavailable on x64 Windows, check that
+the ZIP was fully extracted and that the Microsoft Visual C++ x64 runtime is installed.
+Do not disable Windows security protections. The classroom demo contains two labelled sample notes.
+
+Local Whisper is a speech recognition AI running on this computer. It takes CPU and memory.
+The local speech path passes unmuted audio to the loopback server in memory, not to a paid API.
+It does not save raw audio by default. For a replayable clip choose Record a private mic clip
+under Audio & video settings with permission before speaking. Mute to finish. Download before
+leaving. Audio from a previous session cannot be reconstructed from incomplete notes.
+Names, dates and wording can be wrong or missing. Check them before relying on the transcript.
+Nectra searches saved text with local rules and retrieval. The meeting link runs on this
+computer only. Keep files and links private. This is a demo, not a public meeting service.
+
+FINAL EDITION: Nectra now offers clickable questions that appear according to
+the current meeting's captured notes, decisions, tasks, polls and agenda.
+Classroom and Interview modes can offer matching specialized questions.
+Use Nectra during the room, or Open Nectra chatbot after ending the meeting.
+The offline Nectra HTML includes its own question buttons.
+The PDF transcript and recap show participant names and captured wording without
+clock timestamps. Source times remain in underlying notes and evidence links.
+Possible decisions and tasks are suggestions; confirm them before sharing.
+This local rule-based engine preserves recorded wording instead of inventing
+answers. It cannot guarantee a perfect summary of unclear or missing speech.
+
+Quick demonstration: Start a Team meeting. Say or add a shared note:
+"We agreed to release on Friday. Priya will prepare the documentation."
+Then add: "The budget is 5000 rupees. What is the testing status?"
+In Nectra click the new action, date and budget questions; End for all,
+inspect Speaker-wise transcript, download the PDF and Save offline Nectra.
+
+New: participant-specific, progress and issue questions appear as matching notes are recorded.
+See FACULTY-DEMO.txt and research/RESEARCH-GUIDE.md for demo and evaluation.
+
+Approved UI update: dynamic questions first; Advanced search for manual queries.
+Suggest poll is in Polls; Extract action items and pending task carry-forward
+are in Tasks. Meeting history and Ask across meetings are on the dashboard.
+Catch up appears only if notes precede your first join. Follow-up appears only
+for confirmed decisions, open tasks, unanswered questions or unfinished agenda.
+
+Final archive usability: type a keyword or speaker name in Search transcript,
+then click Search or press Enter. Results appear immediately beneath the field;
+the full meeting notes stay below. Clear the field to dismiss search results.
+Asked once/twice means recorded submissions (similar questions may be grouped).
+Answered/Unanswered is the recorded host answer status, not an archive button.

@@ -1,0 +1,43 @@
+import express from "express";
+import http from "node:http";
+import {Server} from "socket.io";
+import {setupLive} from "./live.js";
+import {fileURLToPath} from "node:url";
+import {existsSync} from "node:fs";
+const folder=fileURLToPath(new URL("../client/dist/",import.meta.url));
+if(!existsSync(folder+"index.html")) throw new Error("Build the client first");
+const app=express(),server=http.createServer(app);
+app.disable("x-powered-by");
+const origin=process.env.RENDER_EXTERNAL_URL||process.env.HIVEMEET_ORIGIN||"http://localhost:"+ (process.env.PORT||10000);
+const allowed=req=>!req.headers.origin||req.headers.origin===origin;
+const io=new Server(server,{allowRequest:(req,cb)=>cb(null,allowed(req)),maxHttpBufferSize:256000});
+app.get("/healthz",(_,res)=>res.json({ok:true,edition:"hosted-demo"}));
+app.use((req,res,next)=>{
+ if(!allowed(req))return res.sendStatus(403);
+ res.set("Referrer-Policy","no-referrer");
+ res.set("X-Content-Type-Options","nosniff");
+ if(req.path.startsWith("/api/"))res.set("Cache-Control","no-store");
+ next();
+});
+app.use(express.json({limit:"64kb"}));
+let count=0;setInterval(()=>count=0,60000).unref();
+app.use("/api",(req,res,next)=>{if(++count>1000)return res.status(429).json({error:"Demo busy; try again later"});next()});
+io.use((socket,next)=>io.engine.clientsCount>60?next(new Error("Demo full")):next());
+io.on("connection",s=>{
+ let events=0,enters=0;
+ const timer=setInterval(()=>{events=0;enters=0},10000);timer.unref();
+ s.on("disconnect",()=>clearInterval(timer));
+ s.use((packet,next)=>{
+  const [event,arg]=packet;
+  if(++events>180)return next(new Error("Rate limit"));
+  if(event==="enter"&&++enters>8)return next(new Error("Too many join attempts"));
+  if(["enter","event","signal","camera-view"].includes(event)&&(!arg||typeof arg!=="object"||Array.isArray(arg)))return next(new Error("Invalid payload"));
+  next();
+ });
+ s.on("error",()=>{});
+});
+setupLive(app,io,{localOnly:true,localSpeech:null,hosted:true});
+app.use(express.static(folder));
+app.use((err,req,res,next)=>{if(res.headersSent)return next(err);res.status(err.status||400).json({error:"Invalid request"})});
+server.listen(Number(process.env.PORT||10000),"0.0.0.0",()=>console.log("HiveMeet hosted demo ready"));
+process.on("SIGTERM",()=>{io.close(()=>server.close(()=>process.exit(0)));setTimeout(()=>process.exit(0),5000).unref()});

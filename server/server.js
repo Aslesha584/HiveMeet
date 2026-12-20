@@ -1,3 +1,4 @@
+import { setupLive } from "./live.js";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -13,10 +14,6 @@ import transcriptRoutes from "./routes/transcriptRoutes.js";
 dotenv.config();
 console.log(process.cwd());
 console.log("OpenRouter Key exists:", !!process.env.OPENROUTER_API_KEY);
-console.log(
-  "Key prefix:",
-  process.env.OPENROUTER_API_KEY?.substring(0, 10)
-);
 
 const app = express();
 
@@ -26,7 +23,7 @@ const server = http.createServer(app);
 // Create Socket Server
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",
+    origin: true,
     methods: ["GET", "POST"],
   },
 });
@@ -45,7 +42,8 @@ io.on("connection", (socket) => {
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
+setupLive(app, io);
 
 // Routes
 app.use("/api/meetings", meetingRoutes);
@@ -55,14 +53,15 @@ app.use("/api/hexy", hexyRoutes);
 app.use("/api/transcripts", transcriptRoutes);
 
 // MongoDB Connection
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("✅ MongoDB Connected");
-  })
-  .catch((err) => {
-    console.log(err);
-  });
+if (process.env.MONGO_URI)
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then(() => {
+      console.log("✅ MongoDB Connected");
+    })
+    .catch((err) => {
+      console.log(err);
+    });
 
 // Home Route
 app.get("/", (req, res) => {

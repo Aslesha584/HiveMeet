@@ -1,0 +1,14 @@
+The bundled English speech engine runs locally. No API key is needed.
+
+Whisper base.en, q5_1 quantization, OpenAI Whisper (MIT).
+https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en-q5_1.bin
+SHA256 4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f
+
+whisper.cpp 1.7.6 (MIT). Windows x64 CLI and ggml/whisper DLLs copied from
+https://github.com/ggml-org/whisper.cpp/releases/download/v1.7.6/whisper-bin-x64.zip
+Archive SHA256 0d2eca299c248f965bd0341bcb219db4b433c7f0c0ce2200d4df85765e8156a9
+
+Linux x64 test CLI compiled from https://github.com/ggml-org/whisper.cpp/tree/v1.7.6
+cmake -S . -B build -DWHISPER_BUILD_TESTS=OFF -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=OFF
+cmake --build build --target whisper-cli
+The checksums record these downloaded copies. They are not code-signing certificates.

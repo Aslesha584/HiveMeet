@@ -2,7 +2,7 @@ import logo from "../../assets/logo/logo.jpeg";
 
 function Navbar() {
   return (
-    <nav className="flex justify-between items-center px-10 py-5 shadow-md">
+    <nav className="flex justify-between items-center px-3 py-5 shadow-md">
 
       <div className="flex items-center gap-3">
         <img
@@ -17,8 +17,7 @@ function Navbar() {
       </div>
 
       <div className="flex gap-6">
-        <button>Login</button>
-        <button>Register</button>
+        <button>Set up profile</button>
       </div>
 
     </nav>

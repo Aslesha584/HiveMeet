@@ -1,0 +1,292 @@
+{
+  "scope": "Developer-authored synthetic text cases; no real speech or human participants; not independent validation",
+  "environment": {
+    "node": "v24.24.0",
+    "os": "linux",
+    "release": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  "results": [
+    {
+      "name": "Team decision",
+      "question": "Which decisions were recorded?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Bala:",
+        "Friday"
+      ],
+      "forbiddenTokens": [
+        "5000"
+      ],
+      "answer": "Possible decisions\n- Bala: We agreed to conduct the demo on Friday.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.748
+    },
+    {
+      "name": "Team action",
+      "question": "What actions and assignments were recorded?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Bala:",
+        "prepare the report"
+      ],
+      "forbiddenTokens": [
+        "5000"
+      ],
+      "answer": "Possible actions\n- Bala: I will prepare the report.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.194
+    },
+    {
+      "name": "Date",
+      "question": "What dates and deadlines were recorded?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Friday"
+      ],
+      "forbiddenTokens": [
+        "5000"
+      ],
+      "answer": "Dates and times mentioned\n- Bala: We agreed to conduct the demo on Friday. I will prepare the report.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.099
+    },
+    {
+      "name": "Budget",
+      "question": "What budget or cost information was mentioned?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Asha:",
+        "5000 rupees"
+      ],
+      "forbiddenTokens": [
+        "Friday"
+      ],
+      "answer": "Budget and costs mentioned\n- Asha: The budget is 5000 rupees.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.091
+    },
+    {
+      "name": "Status",
+      "question": "What progress or status was mentioned?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "frontend is completed",
+        "Testing is pending"
+      ],
+      "forbiddenTokens": [
+        "5000"
+      ],
+      "answer": "Progress and status mentions\n- Asha: The frontend is completed.\n- Bala: Testing is pending.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.084
+    },
+    {
+      "name": "Issue",
+      "question": "What issues or concerns were mentioned?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "backend has an error"
+      ],
+      "forbiddenTokens": [
+        "5000"
+      ],
+      "answer": "Issues and concerns mentioned\n- Asha: The backend has an error.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.092
+    },
+    {
+      "name": "Question raised",
+      "question": "What questions were raised?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Chen:",
+        "What about testing?"
+      ],
+      "forbiddenTokens": [
+        "5000"
+      ],
+      "answer": "Open questions (review required)\n- Chen: What about testing?",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.082
+    },
+    {
+      "name": "Speaker",
+      "question": "What did participant Bala say?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "prepare the report",
+        "Testing is pending"
+      ],
+      "forbiddenTokens": [
+        "5000",
+        "Asha:"
+      ],
+      "answer": "Statements by Bala\n- Bala: We agreed to conduct the demo on Friday. I will prepare the report.\n- Bala: Testing is pending.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.722
+    },
+    {
+      "name": "Classroom",
+      "question": "What classroom assignments or assessments were mentioned?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Teacher:",
+        "assignment on Monday"
+      ],
+      "forbiddenTokens": [
+        "budget"
+      ],
+      "answer": "Classroom assignments and assessment mentions\n- Teacher: Submit the assignment on Monday.\n- Student: I will submit my report.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.081
+    },
+    {
+      "name": "Interview",
+      "question": "What interview questions and replies were recorded?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Panel:",
+        "Candidate:",
+        "REST APIs expose resources"
+      ],
+      "forbiddenTokens": [
+        "budget"
+      ],
+      "answer": "Interview questions and next replies\n- Question: Panel: Explain REST APIs?\n- Next recorded reply: Candidate: REST APIs expose resources through HTTP.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.19
+    },
+    {
+      "name": "Poll-only",
+      "question": "What were the recorded poll results?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Yes (2)",
+        "No (1)"
+      ],
+      "forbiddenTokens": [
+        "Asha:"
+      ],
+      "answer": "Poll results\n- Continue? — Yes (2), No (1)",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.064
+    },
+    {
+      "name": "Negated decision",
+      "question": "Which decisions were recorded?",
+      "expectedOffered": false,
+      "offered": false,
+      "expectedTokens": [
+        "No matching"
+      ],
+      "forbiddenTokens": [
+        "Possible decisions\n-"
+      ],
+      "answer": "No matching information was recorded for this meeting.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.056
+    },
+    {
+      "name": "Negated action",
+      "question": "What actions and assignments were recorded?",
+      "expectedOffered": false,
+      "offered": false,
+      "expectedTokens": [
+        "No matching"
+      ],
+      "forbiddenTokens": [
+        "Possible actions\n-"
+      ],
+      "answer": "No matching information was recorded for this meeting.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.038
+    },
+    {
+      "name": "Absent budget",
+      "question": "What budget or cost information was mentioned?",
+      "expectedOffered": false,
+      "offered": false,
+      "expectedTokens": [
+        "No matching"
+      ],
+      "forbiddenTokens": [
+        "rupees"
+      ],
+      "answer": "No matching information was recorded for this meeting.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.076
+    },
+    {
+      "name": "No transcript",
+      "question": "What did everyone say?",
+      "expectedOffered": false,
+      "offered": false,
+      "expectedTokens": [
+        "No matching"
+      ],
+      "forbiddenTokens": [
+        "Speaker-wise conversation\n-"
+      ],
+      "answer": "No matching information was recorded for this meeting.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.01
+    },
+    {
+      "name": "Repeated speaker turns",
+      "question": "What did everyone say?",
+      "expectedOffered": true,
+      "offered": true,
+      "expectedTokens": [
+        "Asha: Hello.",
+        "Bala: Yes."
+      ],
+      "forbiddenTokens": [
+        "UTC"
+      ],
+      "answer": "Speaker-wise conversation\n- Asha: Hello.\n- Bala: Yes.\n- Asha: Hello.",
+      "sourceIdsValid": true,
+      "correct": true,
+      "latencyMs": 0.04
+    }
+  ],
+  "questionOfferPrecision": 1,
+  "questionOfferRecall": 1,
+  "answerChecksPassed": 16,
+  "answerChecksTotal": 16,
+  "transcriptRowsRetained": 13,
+  "transcriptRowsInput": 13,
+  "localAnswerFunctionLatencyMs": {
+    "runs": 100,
+    "median": 0.039,
+    "p95": 0.171,
+    "scope": "In-process text only, excludes STT, browser, network and PDF"
+  },
+  "exampleTranscript": "Asha: The frontend is completed. The backend has an error.\n\nBala: We agreed to conduct the demo on Friday. I will prepare the report.\n\nAsha: The budget is 5000 rupees.\n\nChen: What about testing?\n\nBala: Testing is pending."
+}

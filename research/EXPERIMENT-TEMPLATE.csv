@@ -1,0 +1,1 @@
+meeting_id,mode,consent_confirmed,environment,reference_words,substitutions,deletions,insertions,WER,speaker_rows_correct,speaker_rows_total,question_category,category_expected,category_offered,answer_correct,unsupported_claims,answer_ms,manual_baseline_ms,adaptive_task_ms,reviewer_id,notes

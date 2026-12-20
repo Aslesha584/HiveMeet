@@ -1,0 +1,44 @@
+HIVEMEET | FACULTY DEMONSTRATION CHECKLIST
+
+Launch: Extract entire ZIP. Open the project folder if present; double-click
+Open-HiveMeet.cmd (Node.js 24 or 25). Chrome on displayed localhost address.
+No npm installation or external model API key is needed for the portable build.
+Use a headset. Tell participants that their unmuted microphone may be transcribed.
+Choose English and confirm Local Whisper before introducing it as local STT.
+
+1. Create Team meeting. Say a short sentence; wait until saved note count increases.
+2. Use a second profile/tab (mute its microphone until speaking) or type labelled
+   shared notes. Do not claim typed notes are microphone-captured results.
+   Speaker A: The frontend is completed. The backend has an error.
+   Speaker B: We agreed to conduct the demonstration on Friday.
+   Speaker A: I will prepare the documentation. The budget is 5000 rupees.
+   Speaker C: What is the testing status?
+3. Show Nectra question choices. Click decision, action, budget, issues, and a
+   participant-specific question. Verify the answer and original note evidence.
+4. Demonstrate a poll and attendance (if time). End for all.
+5. Show the speaker-wise transcript. The PDF has participant names and original
+   conversational order; timestamps are hidden in this document, retained inside
+   evidence records. Download meeting transcript and offline Nectra.
+6. Before stopping the server, open Nectra chatbot / Smart Link. Type Friday in
+   Search transcript and press Enter or click Search. Show matches immediately
+   under the field, with names and highlighted words. Try a missing keyword;
+   verify the no-match message. Questions show Asked once/twice and
+   Answered/Unanswered according to the host's recorded answer status.
+   The archive is read-only; the host can record answers in the live Questions tab.
+   Open the downloaded HTML after stopping the server. Click a question.
+7. Classroom: assignment/assessment question appears on relevant notes. Interview:
+   questions and the next reply from another participant appear when recorded.
+
+If STT is unavailable on demo hardware, say so and use manually entered notes as
+a documented fallback. Do not label this as speech-recognition verification.
+Do not claim separate-device remote hosting; the portable server is loopback-only.
+Verify the actual Windows browser, mic, camera, screen share and PDF before review.
+
+SHORT EXPLANATION
+HiveMeet combines local English speech recognition, participant attribution,
+chronological speaker-wise records and evidence-backed adaptive question
+selection. We deliberately avoid generative rewriting in the document to reduce
+unverifiable claims and avoid paid external LLM calls. Source timestamps remain
+available internally. This is a research prototype; see research/RESEARCH-GUIDE.md
+and synthetic-results.json for reproducible developer checks and the proposed
+independent evaluation.

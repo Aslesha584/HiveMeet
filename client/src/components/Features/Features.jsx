@@ -6,7 +6,7 @@ function Features() {
     {
       icon: "🤖",
       title: "AI Meeting Summary",
-      description: "Get automatic summaries after every meeting."
+      description: "Review discussion highlights and decisions."
     },
     {
       icon: "👥",
@@ -16,12 +16,12 @@ function Features() {
     {
       icon: "📊",
       title: "Meeting Analytics",
-      description: "View meeting insights and productivity."
+      description: "Review poll results and attendance times."
     },
     {
       icon: "💼",
       title: "Interview Insights",
-      description: "Analyze interview performance using AI."
+      description: "Review interview questions and responses."
     },
     {
       icon: "📚",
@@ -37,7 +37,7 @@ function Features() {
 
   return (
 
-    <section className="py-20 px-10 bg-gray-50">
+    <section id="features" className="py-20 px-10 bg-gray-50">
 
       <h1 className="text-4xl font-bold text-center mb-12">
         Why Choose HiveMeet?
